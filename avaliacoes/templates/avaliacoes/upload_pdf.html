@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload de PDF - Sistema de Avaliações{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div class="page-header text-center">
+        <div class="container">
+            <h1><i class="fas fa-upload me-3"></i>Upload de PDF</h1>
+            <p>Faça upload de um PDF de avaliação física para processamento automático</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">
+                        <i class="fas fa-file-pdf me-2"></i>Selecione o Avaliado e o Arquivo PDF
+                    </h5>
+                    
+                    <form id="uploadForm" method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="avaliado_id" class="form-label">
+                                <i class="fas fa-user me-2"></i>Avaliado
+                            </label>
+                            <select class="form-select" id="avaliado_id" name="avaliado_id" required>
+                                <option value="">Selecione um avaliado...</option>
+                                {% for avaliado in avaliados %}
+                                <option value="{{ avaliado.id }}">{{ avaliado.nome }} ({{ avaliado.idade }} anos)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="pdf_file" class="form-label">
+                                <i class="fas fa-file-pdf me-2"></i>Arquivo PDF
+                            </label>
+                            <input type="file" class="form-control" id="pdf_file" name="pdf_file" accept=".pdf" required>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Selecione um arquivo PDF contendo os dados da avaliação física.
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-upload me-2"></i>
+                                Processar PDF
+                            </button>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Voltar ao Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Progress Card (Hidden by default) -->
+            <div class="card mt-4" id="progressCard" style="display: none;">
+                <div class="card-body text-center">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Processando...</span>
+                    </div>
+                    <h5>Processando PDF...</h5>
+                    <p class="text-muted">Por favor, aguarde enquanto extraímos os dados do arquivo.</p>
+                </div>
+            </div>
+            
+            <!-- Result Card (Hidden by default) -->
+            <div class="card mt-4" id="resultCard" style="display: none;">
+                <div class="card-body">
+                    <div id="resultContent"></div>
+                </div>
+            </div>
+            
+            <!-- Instructions Card -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-question-circle me-2"></i>Como funciona?
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-file-upload fa-3x text-primary mb-2"></i>
+                            <h6>1. Upload</h6>
+                            <p class="small text-muted">Selecione o avaliado e faça upload do PDF da avaliação</p>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-cogs fa-3x text-warning mb-2"></i>
+                            <h6>2. Processamento</h6>
+                            <p class="small text-muted">O sistema extrai automaticamente os dados do PDF</p>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-chart-line fa-3x text-success mb-2"></i>
+                            <h6>3. Análise</h6>
+                            <p class="small text-muted">Os dados são salvos e gráficos são gerados automaticamente</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const progressCard = document.getElementById('progressCard');
+    const resultCard = document.getElementById('resultCard');
+    const resultContent = document.getElementById('resultContent');
+    
+    // Show progress
+    progressCard.style.display = 'block';
+    resultCard.style.display = 'none';
+    
+    fetch('{% url "upload_pdf" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        progressCard.style.display = 'none';
+        resultCard.style.display = 'block';
+        
+        if (data.success) {
+            resultContent.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Sucesso!</strong> ${data.message}
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="/avaliacoes/avaliacao/${data.avaliacao_id}/" class="btn btn-primary">
+                        <i class="fas fa-eye me-2"></i>Ver Avaliação
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary" onclick="location.reload()">
+                        <i class="fas fa-plus me-2"></i>Processar Outro PDF
+                    </button>
+                </div>
+            `;
+        } else {
+            resultContent.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Erro!</strong> ${data.error}
+                </div>
+                <button type="button" class="btn btn-outline-primary" onclick="location.reload()">
+                    <i class="fas fa-redo me-2"></i>Tentar Novamente
+                </button>
+            `;
+        }
+    })
+    .catch(error => {
+        progressCard.style.display = 'none';
+        resultCard.style.display = 'block';
+        resultContent.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Erro!</strong> Ocorreu um erro inesperado. Tente novamente.
+            </div>
+            <button type="button" class="btn btn-outline-primary" onclick="location.reload()">
+                <i class="fas fa-redo me-2"></i>Tentar Novamente
+            </button>
+        `;
+    });
+});
+</script>
+{% endblock %}
+

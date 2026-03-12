@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Sistema de Avaliações Físicas{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header text-center">
+        <div class="container">
+            <h1><i class="fas fa-tachometer-alt me-3"></i>Dashboard</h1>
+            <p>Visão geral de todos os avaliados e suas avaliações</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <h3>{{ total_avaliados }}</h3>
+                    <p><i class="fas fa-users me-2"></i>Avaliados Cadastrados</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <h3>{{ total_avaliacoes }}</h3>
+                    <p><i class="fas fa-clipboard-list me-2"></i>Total de Avaliações</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-4">
+                            <i class="fas fa-bolt me-2"></i>Ações Rápidas
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <a href="{% url 'upload_pdf' %}" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-upload me-2"></i>
+                                    Upload de PDF
+                                </a>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <a href="/admin/avaliacoes/avaliado/add/" class="btn btn-secondary btn-lg w-100">
+                                    <i class="fas fa-user-plus me-2"></i>
+                                    Novo Avaliado
+                                </a>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <a href="{% url 'comparar_avaliacoes' %}" class="btn btn-warning btn-lg w-100">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Comparar Avaliações
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Avaliados List -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-users me-2"></i>Avaliados Cadastrados
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if avaliados %}
+                            <div class="row">
+                                {% for avaliado in avaliados %}
+                                <div class="col-lg-4 col-md-6 mb-4">
+                                    <div class="card h-100">
+                                        <div class="card-body text-center">
+                                            <div class="avatar-container">
+                                                {{ avaliado.nome|first|upper }}
+                                            </div>
+                                            <h5 class="card-title">{{ avaliado.nome }}</h5>
+                                            <p class="card-text">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-birthday-cake me-1"></i>
+                                                    {{ avaliado.idade }} anos
+                                                </small><br>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-venus-mars me-1"></i>
+                                                    {{ avaliado.get_sexo_display }}
+                                                </small><br>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-ruler-vertical me-1"></i>
+                                                    {{ avaliado.altura }}m
+                                                </small>
+                                            </p>
+                                            
+                                            <div class="mb-3">
+                                                <span class="badge bg-primary">
+                                                    {{ avaliado.avaliacoes.count }} avaliação{{ avaliado.avaliacoes.count|pluralize:"ões" }}
+                                                </span>
+                                            </div>
+                                            
+                                            <div class="d-grid gap-2">
+                                                <a href="{% url 'avaliado_detail' avaliado.id %}" class="btn btn-primary">
+                                                    <i class="fas fa-eye me-2"></i>Ver Detalhes
+                                                </a>
+                                                <a href="/admin/avaliacoes/avaliacao/add/?avaliado={{ avaliado.id }}" class="btn btn-outline-secondary">
+                                                    <i class="fas fa-plus me-2"></i>Nova Avaliação
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-user-plus fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted">Nenhum avaliado cadastrado</h4>
+                                <p class="text-muted">Comece adicionando um novo avaliado ao sistema.</p>
+                                <a href="/admin/avaliacoes/avaliado/add/" class="btn btn-primary">
+                                    <i class="fas fa-user-plus me-2"></i>Adicionar Primeiro Avaliado
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

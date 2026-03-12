@@ -1,0 +1,66 @@
+# ==========================================================
+# PYTHON
+# ==========================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# distribuição
+build/
+dist/
+eggs/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ambientes virtuais
+venv/
+.env/
+.envrc
+.venv/
+env/
+ENV/
+
+# cache
+.pytest_cache/
+.mypy_cache/
+.cache/
+
+# logs
+*.log
+
+# django
+db.sqlite3
+media/
+
+# dotenv
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# sistema operacional
+.DS_Store
+Thumbs.db
+
+# coverage
+.coverage
+htmlcov/
+
+# arquivos temporarios
+*.tmp
+*.swp
+
+# docker
+docker-compose.override.yml
+
+# migrations compiladas
+*/migrations/*.pyc
+*/migrations/__pycache__/
+
+# arquivos de secrets
+secrets/
+credentials/

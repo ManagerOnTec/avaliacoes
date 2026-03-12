@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block title %}Avaliação de {{ avaliacao.avaliado.nome }} - {{ avaliacao.data_avaliacao|date:"d/m/Y" }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header text-center">
+        <div class="container">
+            <div class="avatar-container mx-auto mb-3" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                {{ avaliacao.avaliado.nome|first|upper }}
+            </div>
+            <h1>{{ avaliacao.avaliado.nome }}  <button onclick="exportarHTML()" class="btn btn-primary">
+    <i class="fas fa-share-alt me-2"></i> Compartilhar
+</button></h1>
+            <p>Avaliação de {{ avaliacao.data_avaliacao|date:"d/m/Y" }}</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Navegação -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'avaliado_detail' avaliacao.avaliado.id %}">{{ avaliacao.avaliado.nome }}</a></li>
+                        <li class="breadcrumb-item active">Avaliação {{ avaliacao.data_avaliacao|date:"d/m/Y" }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Dados da Avaliação -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-weight me-2"></i>Composição Corporal
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6 text-center mb-3">
+                                <h6 class="text-muted">Peso</h6>
+                                <h3 class="text-primary">{{ avaliacao.peso_atual }}kg</h3>
+                            </div>
+                            <div class="col-6 text-center mb-3">
+                                <h6 class="text-muted">IMC</h6>
+                                <h3 class="text-secondary">{{ avaliacao.imc }}</h3>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 text-center mb-3">
+                                <h6 class="text-muted">Gordura Corporal</h6>
+                                <h3 class="text-warning">{{ avaliacao.percentual_gordura }}%</h3>
+                            </div>
+                            <div class="col-6 text-center mb-3">
+                                <h6 class="text-muted">Massa Muscular</h6>
+                                <h3 class="text-success">{{ avaliacao.massa_muscular }}kg</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-pie me-2"></i>Dados Complementares
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6 text-center mb-3">
+                                <h6 class="text-muted">Massa Gorda</h6>
+                                <h4 class="text-danger">{{ avaliacao.massa_gorda }}kg</h4>
+                            </div>
+                            <div class="col-6 text-center mb-3">
+                                <h6 class="text-muted">Massa Livre de Gordura</h6>
+                                <h4 class="text-info">{{ avaliacao.massa_livre_gordura }}kg</h4>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 text-center mb-3">
+                                <h6 class="text-muted">Soma das Dobras</h6>
+                                <h4 class="text-dark">{{ avaliacao.soma_dobras }}mm</h4>
+                            </div>
+                            <div class="col-6 text-center mb-3">
+                                <h6 class="text-muted">RCQ</h6>
+                                <h4 class="text-primary">{{ avaliacao.rcq }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Classificação -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="mb-3">
+                            <i class="fas fa-medal me-2"></i>Classificação de Gordura Corporal
+                        </h5>
+                        <span class="badge bg-info fs-5 px-4 py-2">{{ avaliacao.classificacao_gordura }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Observações -->
+        {% if avaliacao.observacoes %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-sticky-note me-2"></i>Observações
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p>{{ avaliacao.observacoes }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Comparação com Avaliações Anteriores -->
+        {% if avaliado.avaliacoes.count > 1 %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>Histórico de Avaliações
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Peso</th>
+                                        <th>IMC</th>
+                                        <th>Gordura</th>
+                                        <th>Massa Muscular</th>
+                                        <th>Classificação</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for av in avaliado.avaliacoes.all %}
+                                    <tr {% if av.id == avaliacao.id %}class="table-primary"{% endif %}>
+                                        <td>
+                                            {% if av.id == avaliacao.id %}
+                                                <strong>{{ av.data_avaliacao|date:"d/m/Y" }} (atual)</strong>
+                                            {% else %}
+                                                {{ av.data_avaliacao|date:"d/m/Y" }}
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ av.peso_atual }}kg</td>
+                                        <td>{{ av.imc }}</td>
+                                        <td>{{ av.percentual_gordura }}%</td>
+                                        <td>{{ av.massa_muscular }}kg</td>
+                                        <td>{{ av.classificacao_gordura }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Actions -->
+        <div class="row">
+            <div class="col-12 text-center">
+                <a href="{% url 'avaliado_detail' avaliacao.avaliado.id %}" class="btn btn-primary me-2">
+                    <i class="fas fa-user me-2"></i>Ver Todas as Avaliações
+                </a>
+                <a href="/admin/avaliacoes/avaliacao/{{ avaliacao.id }}/change/" class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-edit me-2"></i>Editar Avaliação
+                </a>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-home me-2"></i>Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<button onclick="exportarHTML()">Exportar HTML</button>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function exportarHTML() {
+    const conteudo = document.documentElement.outerHTML;
+    const blob = new Blob([conteudo], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'pagina_exportada.html';
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+</script>
+
+
+{% endblock %}
+
